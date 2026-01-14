@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 100px; background-color: #f8f9fa; }
+        h1 { color: #333; }
+        button { padding: 10px 20px; margin-top: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="content">Loading profile...</div>
+    <button onclick="logout()">Logout</button>
+
+    <script>
+        const token = localStorage.getItem('auth_token');
+
+        async function loadProfile() {
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const res = await fetch('http://localhost:5000/auth/me', {
+                    headers: { 'Authorization': token }
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    document.getElementById('content').innerHTML = `
+                        <h1>Welcome back!</h1>
+                        <p>You are logged in as: <strong>${data.user}</strong></p>
+                        
+                    `;
+                } else {
+                    logout();
+                }
+            } catch (err) {
+                document.getElementById('content').innerText = "Server error.";
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>
